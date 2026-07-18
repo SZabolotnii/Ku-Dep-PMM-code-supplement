@@ -1,0 +1,191 @@
+{
+  "script": "experiments/phaseE_adaptive_gaussian.py",
+  "mode": "all",
+  "reps_per_cell": 1000,
+  "beta_true": 1.5,
+  "adaptive_design": "known MA/AR inverse filter plus two-fold cross-fitted Gaussian KDE score",
+  "adaptive_interpretation": "generous feasible-score benchmark, not a full DKW estimator; shifted Exponential rows are nonregular moving-support sensitivity checks",
+  "gaussian_gate": "n=1000 oracle abs(full/local - 1) < 0.05",
+  "oracle_lag_horizon": 64,
+  "adaptive_cells": [
+    {
+      "tag": "ma_b0_exp_n500",
+      "dep": "ma",
+      "par": 0.0,
+      "innov": "exp",
+      "n": 500,
+      "seed": 41001
+    },
+    {
+      "tag": "ma_b04_exp_n500",
+      "dep": "ma",
+      "par": 0.4,
+      "innov": "exp",
+      "n": 500,
+      "seed": 41002
+    },
+    {
+      "tag": "ma_b08_exp_n200",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "exp",
+      "n": 200,
+      "seed": 41003
+    },
+    {
+      "tag": "ma_b08_exp_n500",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "exp",
+      "n": 500,
+      "seed": 41004
+    },
+    {
+      "tag": "ma_b08_exp_n1000",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "exp",
+      "n": 1000,
+      "seed": 41005
+    },
+    {
+      "tag": "ma_b0_gamma4_n500",
+      "dep": "ma",
+      "par": 0.0,
+      "innov": "gamma4",
+      "n": 500,
+      "seed": 41006
+    },
+    {
+      "tag": "ma_b04_gamma4_n500",
+      "dep": "ma",
+      "par": 0.4,
+      "innov": "gamma4",
+      "n": 500,
+      "seed": 41007
+    },
+    {
+      "tag": "ma_b08_gamma4_n200",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "gamma4",
+      "n": 200,
+      "seed": 41008
+    },
+    {
+      "tag": "ma_b08_gamma4_n500",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "gamma4",
+      "n": 500,
+      "seed": 41009
+    },
+    {
+      "tag": "ma_b08_gamma4_n1000",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "gamma4",
+      "n": 1000,
+      "seed": 41010
+    },
+    {
+      "tag": "ar_p04_exp_n500",
+      "dep": "ar",
+      "par": 0.4,
+      "innov": "exp",
+      "n": 500,
+      "seed": 41011
+    },
+    {
+      "tag": "ar_p08_exp_n200",
+      "dep": "ar",
+      "par": 0.8,
+      "innov": "exp",
+      "n": 200,
+      "seed": 41012
+    },
+    {
+      "tag": "ar_p08_exp_n500",
+      "dep": "ar",
+      "par": 0.8,
+      "innov": "exp",
+      "n": 500,
+      "seed": 41013
+    },
+    {
+      "tag": "ar_p08_exp_n1000",
+      "dep": "ar",
+      "par": 0.8,
+      "innov": "exp",
+      "n": 1000,
+      "seed": 41014
+    }
+  ],
+  "gaussian_cells": [
+    {
+      "tag": "gauss_ma_b04_n200",
+      "dep": "ma",
+      "par": 0.4,
+      "innov": "gaussian",
+      "n": 200,
+      "seed": 42001
+    },
+    {
+      "tag": "gauss_ma_b04_n1000",
+      "dep": "ma",
+      "par": 0.4,
+      "innov": "gaussian",
+      "n": 1000,
+      "seed": 42002
+    },
+    {
+      "tag": "gauss_ma_b08_n200",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "gaussian",
+      "n": 200,
+      "seed": 42003
+    },
+    {
+      "tag": "gauss_ma_b08_n1000",
+      "dep": "ma",
+      "par": 0.8,
+      "innov": "gaussian",
+      "n": 1000,
+      "seed": 42004
+    },
+    {
+      "tag": "gauss_ar_p04_n200",
+      "dep": "ar",
+      "par": 0.4,
+      "innov": "gaussian",
+      "n": 200,
+      "seed": 42005
+    },
+    {
+      "tag": "gauss_ar_p04_n1000",
+      "dep": "ar",
+      "par": 0.4,
+      "innov": "gaussian",
+      "n": 1000,
+      "seed": 42006
+    },
+    {
+      "tag": "gauss_ar_p08_n200",
+      "dep": "ar",
+      "par": 0.8,
+      "innov": "gaussian",
+      "n": 200,
+      "seed": 42007
+    },
+    {
+      "tag": "gauss_ar_p08_n1000",
+      "dep": "ar",
+      "par": 0.8,
+      "innov": "gaussian",
+      "n": 1000,
+      "seed": 42008
+    }
+  ],
+  "numpy_version": "2.4.4"
+}
