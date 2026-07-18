@@ -32,6 +32,11 @@ if not os.path.exists(CSV):
     CSV = ("/Users/docua/Project/Research/_Baseline-paper/"
            "study/phase2_opmm/data/processed_data.csv")
 SERIES = ["CCC_Yield", "BB_Yield", "B_Yield", "BBB_Yield", "Log_VIX"]
+# Extended panel (2026-07-18): credit spreads are a stronger sweet spot than
+# yields (c3 1.75-3.51, ACF1 0.18-0.30); AAA_Yield and Spread_5Y_3M are
+# near-Gaussian controls exercising the safe-fallback corollary on real data.
+EXTRA = ["AAA_Spread", "AA_Spread", "A_Spread", "BBB_Spread", "BB_Spread",
+         "B_Spread", "CCC_Spread", "AAA_Yield", "Spread_5Y_3M"]
 BLOCK = 12
 REPS = 1500
 NW_LAG = 6
@@ -191,7 +196,7 @@ def build_pseudo_oracle(r, e_resid, x_real, big=400_000):
 def screen():
     print(f"{'series':<12}{'n':>5}{'c3':>7}{'c4':>8}{'ACF1':>7}{'ACF2':>7}"
           f"{'ACF3':>7}{'g2_marg':>8}")
-    for s in SERIES:
+    for s in SERIES + EXTRA:
         y = load(s)
         beta, X, yc, e = ols_ar1(y)
         ec = e - e.mean()
@@ -227,6 +232,59 @@ def mc(series_list, seed=31):
               f"{nv[3]/nv[0]:>8.3f}{nv[4]/nv[0]:>7.3f}{bias:>10.4f}")
 
 
+def mc_full(series_list, seed=31, out_csv=None):
+    """Full panel run: raw and 1%-trimmed n*Var for every estimator, plus
+    residual screening stats, written to CSV for the manuscript tables.
+    Trimming (symmetric 1%/99% quantiles of the slope error) separates rare
+    weight-estimation failures from the bulk efficiency, mirroring the
+    safety-phase diagnostics."""
+    import csv as _csv
+    rng = np.random.default_rng(seed)
+    names = ["ols", "pmm2_iid", "dep_nw", "dep_pw", "oracle"]
+    rows_out = []
+    for s in series_list:
+        y = load(s)
+        beta_true, X, _, e = ols_ar1(y)
+        e = e - e.mean()
+        n = len(e)
+        m2 = np.mean(e**2)
+        c3 = np.mean(e**3) / m2**1.5
+        c4 = np.mean(e**4) / m2**2 - 3
+        acf1 = acf(e)[0]
+        pseudo = build_pseudo_oracle(rng, e, X[:, 1])
+        est = np.empty((REPS, 5, 2))
+        for i in range(REPS):
+            ystar = X @ beta_true + block_boot(rng, e, n)
+            est[i, 0] = fit_ols(X, ystar)
+            est[i, 1] = fit_pmm2_iid(X, ystar)
+            est[i, 2] = fit_dep(X, ystar, "nw")
+            est[i, 3] = fit_dep(X, ystar, "pw")
+            est[i, 4] = fit_dep(X, ystar, "nw", pseudo=pseudo)
+        rec = {"series": s, "n": n, "c3": round(c3, 3), "c4": round(c4, 3),
+               "acf1": round(acf1, 4)}
+        err = est[:, :, 1] - beta_true[1]
+        raw = n * err.var(axis=0, ddof=1)
+        trim = np.empty(5)
+        for j in range(5):
+            lo, hi = np.quantile(err[:, j], [0.01, 0.99])
+            keep = err[:, j][(err[:, j] >= lo) & (err[:, j] <= hi)]
+            trim[j] = n * keep.var(ddof=1)
+        for j, name in enumerate(names):
+            rec[f"nvar_raw_{name}"] = round(raw[j], 5)
+            rec[f"nvar_trim_{name}"] = round(trim[j], 5)
+        rec["bias_max"] = round(np.abs(est.mean(axis=0)
+                                       - beta_true[None, :]).max(), 5)
+        rows_out.append(rec)
+        print(f"{s:<14} raw_dep/ols {raw[2]/raw[0]:.3f}"
+              f"  trim_dep/ols {trim[2]/trim[0]:.3f}")
+    if out_csv:
+        with open(out_csv, "w", newline="") as f:
+            w = _csv.DictWriter(f, fieldnames=list(rows_out[0]))
+            w.writeheader()
+            w.writerows(rows_out)
+        print(f"wrote {out_csv}")
+
+
 if __name__ == "__main__":
     g = sys.argv[1] if len(sys.argv) > 1 else "screen"
     if g == "screen":
@@ -235,3 +293,9 @@ if __name__ == "__main__":
         mc(SERIES[:3])
     elif g == "mc2":
         mc(SERIES[3:])
+    elif g == "mc3":
+        mc(EXTRA)
+    elif g == "mc_full":
+        out = os.path.join(os.path.dirname(__file__), "..", "results",
+                           "phaseC_extended.csv")
+        mc_full(SERIES + EXTRA, out_csv=out)
